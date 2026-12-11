@@ -1,0 +1,26 @@
+services:
+  api:
+    build: ./services/api
+    ports:
+      - "8000:8000"
+    environment:
+      # Set GEMINI_API_KEY in an env file or shell before `docker compose up`.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - api-data:/app/data # persisted uploads + FAISS index
+    restart: unless-stopped
+
+  web:
+    build: ./apps/web
+    ports:
+      - "3000:3000"
+    environment:
+      # Browser-visible API base URL (inlined into the client bundle).
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  api-data:
