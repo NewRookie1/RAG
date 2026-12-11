@@ -1,0 +1,24 @@
+# Render Blueprint — backend (FastAPI) auto-deploy on every push to main.
+# One-time: Render Dashboard -> New -> Blueprint -> select this repo -> Apply.
+# Render will prompt for the two sync:false values during setup.
+services:
+  - type: web
+    runtime: python
+    name: seekwell-api
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: services/api
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false # prompted in the Render Dashboard — never commit the real key
+      - key: ENVIRONMENT
+        value: production
+      - key: CORS_ORIGINS
+        sync: false # your Vercel domain, e.g. https://seekwell.vercel.app
+      - key: PYTHON_VERSION
+        value: 3.12.0
