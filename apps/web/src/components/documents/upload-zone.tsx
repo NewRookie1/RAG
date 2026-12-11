@@ -71,7 +71,10 @@ export function UploadZone({ workspace }: { workspace: Workspace }) {
         {uploadState ? (
           <span className="w-full">
             <span className="block truncate text-[11px] text-zinc-500 dark:text-zinc-400">
-              {uploadState.filename} — {uploadState.progress}%
+              {uploadState.filename} —{" "}
+              {uploadState.progress < 100
+                ? `${uploadState.progress}%`
+                : "Processing PDF…"}
             </span>
             <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
               <span
