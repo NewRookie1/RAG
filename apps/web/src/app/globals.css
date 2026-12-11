@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f4f5;
+  --foreground: #18181b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #09090b;
+    --foreground: #fafafa;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: rgb(99 102 241 / 0.25);
+}
+
+/* Slim, unobtrusive scrollbars inside chat/library panes. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(161 161 170 / 0.55) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgb(161 161 170 / 0.55);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* --- Seekwell neon accents (subtle, disabled for reduced motion) --- */
+@keyframes seekwell-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(48px, 32px, 0) scale(1.12);
+  }
+}
+
+@keyframes seekwell-pan {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes seekwell-pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 14px rgb(99 102 241 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 26px rgb(34 211 238 / 0.65);
+  }
+}
+
+.seekwell-orb {
+  animation: seekwell-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.font-impact {
+  font-family:
+    Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Medium",
+    Arial, sans-serif;
+}
+
+.seekwell-title-gradient {
+  background-image: linear-gradient(
+    90deg,
+    #6366f1,
+    #06b6d4,
+    #d946ef,
+    #6366f1
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: seekwell-pan 9s linear infinite;
+}
+
+.seekwell-logo-glow {
+  animation: seekwell-pulse-glow 3.4s ease-in-out infinite;
+}
+
+/* Animated neon gradient border for the upload control. */
+.upload-neon {
+  position: relative;
+  isolation: isolate;
+}
+
+.upload-neon::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    rgb(129 140 248 / 0),
+    rgb(34 211 238 / 0.55),
+    rgb(232 121 249 / 0.45),
+    rgb(129 140 248 / 0)
+  );
+  background-size: 220% 220%;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.75;
+  pointer-events: none;
+  animation: seekwell-pan 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seekwell-orb,
+  .seekwell-title-gradient,
+  .seekwell-logo-glow,
+  .upload-neon::before {
+    animation: none;
+  }
+}

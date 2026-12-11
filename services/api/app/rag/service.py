@@ -135,10 +135,17 @@ class RagService:
                     max_history_turns=self._settings.max_history_turns,
                 )
                 answer = self._generator.generate(prompt)
-                sources = self._unique_sources(retrieved)
+                # A not-found reply has nothing to cite; do not attach loosely
+                # related retrieval matches to it as if they were sources.
+                sources = [] if self._hide_sources(answer) else self._unique_sources(retrieved)
 
         self._record(session_id, question, answer)
         return AskResponse(answer=answer, sources=sources, session_id=session_id)
+
+    @staticmethod
+    def _hide_sources(answer: str) -> bool:
+        text = answer.strip().lstrip("*# ").strip()
+        return text == NOT_FOUND_MESSAGE
 
     @staticmethod
     def _unique_sources(retrieved) -> list[SourceRef]:

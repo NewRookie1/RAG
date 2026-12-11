@@ -18,6 +18,12 @@ def test_prompt_contains_context_citation_rule_and_question():
     assert "[Source: bio.pdf, Page: 3]" in prompt
     assert "Photosynthesis converts sunlight into energy." in prompt
     assert NOT_FOUND_MESSAGE in prompt
+    assert "does not explicitly define" in prompt
+    assert "hardest idea in simple words" in prompt
+    assert "GitHub-flavored Markdown table" in prompt
+    assert "separator row" in prompt
+    assert "does not label any idea as hardest" in prompt
+    assert "do not use outside knowledge" in prompt
     assert "Question:\nWhat is photosynthesis?" in prompt
 
 
