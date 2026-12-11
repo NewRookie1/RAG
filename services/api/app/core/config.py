@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
+from typing import Annotated
 
 from pydantic import Field, SecretStr, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 API_DIR = Path(__file__).resolve().parents[2]
 
@@ -27,7 +29,11 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
 
     # Comma-separated list in the environment, e.g. "http://localhost:3000,https://app.example.com"
-    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:3000"])
+    # NoDecode stops pydantic-settings from JSON-decoding the env var first
+    # (a plain "https://..." value on Render otherwise crashes startup).
+    cors_origins: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["http://localhost:3000"]
+    )
 
     # Gemini (optional at import time: the API boots and reports `degraded`
     # on /health until a key is set, instead of crashing).
@@ -49,7 +55,19 @@ class Settings(BaseSettings):
     @classmethod
     def _split_cors(cls, value: object) -> object:
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
+            text = value.strip()
+            if not text:
+                return []
+            if text.startswith("["):
+                try:
+                    parsed = json.loads(text)
+                except json.JSONDecodeError:
+                    parsed = None
+                if isinstance(parsed, list):
+                    return [str(origin).strip() for origin in parsed if str(origin).strip()]
+            return [origin.strip() for origin in text.split(",") if origin.strip()]
+        if isinstance(value, (list, tuple, set)):
+            return [str(origin).strip() for origin in value if str(origin).strip()]
         return value
 
     @field_validator("gemini_api_key", mode="before")
