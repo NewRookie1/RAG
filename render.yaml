@@ -19,6 +19,6 @@ services:
       - key: ENVIRONMENT
         value: production
       - key: CORS_ORIGINS
-        sync: false # your Vercel domain, e.g. https://seekwell.vercel.app
+        value: https://seekwelled.vercel.app
       - key: PYTHON_VERSION
         value: 3.12.0
