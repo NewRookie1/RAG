@@ -1,0 +1,32 @@
+# Keep the free Render backend awake: ping its health endpoint every
+# 10 minutes so it never hits Render's 15-minute idle spin-down.
+# Note: GitHub's scheduler can occasionally delay runs. For stricter
+# uptime, add the same URL as a 5-minute HTTP monitor in UptimeRobot (free).
+name: Keep Seekwell API awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ping Render health endpoint
+        run: |
+          for attempt in 1 2 3; do
+            if curl -fsS --max-time 90 "https://seekwell-api.onrender.com/api/v1/health"; then
+              echo ""
+              echo "Health check OK (attempt $attempt)."
+              exit 0
+            fi
+            echo "Attempt $attempt failed (service may be waking up); retrying in 20s..."
+            sleep 20
+          done
+          echo "Health check failed after 3 attempts."
+          exit 1

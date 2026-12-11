@@ -45,6 +45,11 @@ free plan (512 MB RAM), health check `/api/v1/health`, auto-deploy on commit.
 ## Free-tier limits (important)
 
 - **Render sleeps after 15 min idle** (~1 min to wake on the next request).
+  The repo includes `.github/workflows/keep-alive.yml`, which pings
+  `/api/v1/health` every 10 minutes to keep it awake (GitHub cron can
+  occasionally delay, so for stricter uptime also add that URL as a
+  5-minute HTTP monitor in UptimeRobot's free plan). Staying always-on
+  uses ~720 of the 750 free instance-hours/month.
 - **Filesystem is ephemeral on free**: uploaded PDFs and the FAISS index in
   `data/` are lost when the service spins down/restarts/redeploys — re-upload
   after a wake. Persistent disks are paid; this setup intentionally adds none.
